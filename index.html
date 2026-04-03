@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareFlow AI</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Firebase (Placeholder) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="ph-fill ph-heartbeat logo-icon"></i>
+                <span class="logo-text">CareFlow <span class="gradient-text">AI</span></span>
+            </div>
+            
+            <nav class="nav-menu">
+                <button id="toggle-patient-btn" class="nav-btn active">
+                    <i class="ph ph-chat-teardrop-dots"></i>
+                    Patient Triage
+                </button>
+                <button id="toggle-doctor-btn" class="nav-btn">
+                    <i class="ph ph-stethoscope"></i>
+                    Doctor Dashboard
+                </button>
+            </nav>
+
+            <div class="user-profile">
+                <div class="avatar">👨‍⚕️</div>
+                <div class="user-info">
+                    <p class="user-name">Dr. Sarah Cole</p>
+                    <p class="user-role">Administrator</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- PATIENT VIEW -->
+            <section id="patient-view" class="view-section active-view">
+                <div class="chat-wrapper">
+                    <div class="chat-header-glass">
+                        <div>
+                            <h2>AI Diagnostic Assistant</h2>
+                            <p>Powered by CareFlow NLP Engine</p>
+                        </div>
+                        <div class="status-indicator">
+                            <span class="pulse-dot"></span> Online
+                        </div>
+                    </div>
+                    
+                    <div id="chat-history" class="chat-history">
+                        <div class="message-wrapper ai-wrapper">
+                            <div class="avatar-small ai-avatar"><i class="ph-fill ph-robot"></i></div>
+                            <div class="message ai-message">
+                                Hello! I'm your CareFlow Assistant. Please describe what you're experiencing today, and I'll help direct you to the right care.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Typing Indicator (Hidden by default) -->
+                    <div id="typing-indicator" class="typing-indicator hidden">
+                        <div class="avatar-small ai-avatar"><i class="ph-fill ph-robot"></i></div>
+                        <div class="typing-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+
+                    <div id="emergency-alert" class="glass-alert hidden">
+                        <div class="alert-content">
+                            <i class="ph-fill ph-warning-circle alert-icon animate-pulse"></i>
+                            <div class="alert-text">
+                                <h3>CRITICAL MEDICAL ALERT</h3>
+                                <p>Your symptoms match high-risk conditions. Immediate medical evaluation is required.</p>
+                            </div>
+                        </div>
+                        <div id="map-container" class="map-box"></div>
+                    </div>
+
+                    <div id="appointment-suggestion" class="glass-card success-card hidden">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div class="chat-input-wrapper">
+                        <div class="input-glass">
+                            <input type="text" id="symptom-input" placeholder="Type your symptoms here (e.g., severe headache)..." autocomplete="off" />
+                            <button id="send-symptom-btn" class="send-btn">
+                                <i class="ph-fill ph-paper-plane-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DOCTOR DASHBOARD VIEW -->
+            <section id="doctor-view" class="view-section hidden">
+                <header class="dashboard-header">
+                    <h2>Command Center</h2>
+                    <p class="subtitle">Real-time facility overview & patient routing</p>
+                </header>
+
+                <!-- Top Stats Row -->
+                <div class="stats-grid">
+                    <div class="stat-card glass-panel border-red">
+                        <div class="stat-icon red-icon"><i class="ph-fill ph-warning"></i></div>
+                        <div class="stat-info">
+                            <h4>Critical Cases</h4>
+                            <h2 id="high-priority-count">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel border-blue">
+                        <div class="stat-icon blue-icon"><i class="ph-fill ph-users"></i></div>
+                        <div class="stat-info">
+                            <h4>Total Active</h4>
+                            <h2 id="total-waiting-count">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel border-green">
+                        <div class="stat-icon green-icon"><i class="ph-fill ph-clock-countdown"></i></div>
+                        <div class="stat-info">
+                            <h4>Avg. Triage Time</h4>
+                            <h2>1.2m</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Middle Chart Row -->
+                <div class="analytics-row glass-panel">
+                    <div class="chart-container">
+                        <canvas id="urgencyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bottom Split Layout -->
+                <div class="dashboard-split">
+                    <!-- Queue -->
+                    <div class="queue-panel glass-panel">
+                        <div class="panel-header">
+                            <h3>Live Queue</h3>
+                            <button class="icon-btn"><i class="ph ph-funnel"></i></button>
+                        </div>
+                        <div class="patient-list" id="patient-list-container">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                    
+                    <!-- Details -->
+                    <div class="details-panel glass-panel">
+                        <div id="patient-details-container" class="details-inner">
+                            <div class="empty-state">
+                                <i class="ph-fill ph-folder-open empty-icon"></i>
+                                <p>Select a patient from the queue to view AI-generated insights and routing recommendations.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
